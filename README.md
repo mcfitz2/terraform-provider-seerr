@@ -1,6 +1,6 @@
 # terraform-provider-seerr
 
-A Terraform / OpenTofu provider for the settings of a [Seerr](https://github.com/seerr-team/seerr)
+An OpenTofu (and Terraform-compatible) provider for the settings of a [Seerr](https://github.com/seerr-team/seerr)
 instance (the merged Overseerr/Jellyseerr). It talks to Seerr's `/api/v1` API with the
 `X-Api-Key` header.
 
@@ -111,6 +111,11 @@ never touch a real instance unless you set `SEERR_URL` yourself.
 
 ## Releases
 
-Tag `vX.Y.Z` and push the tag. The `Release` workflow builds the archives with GoReleaser
-and signs the checksums with the GPG key in the `GPG_PRIVATE_KEY` / `GPG_PASSPHRASE`
-repository secrets, in the layout the Terraform and OpenTofu registries expect.
+Published on the [OpenTofu Registry](https://search.opentofu.org/provider/mcfitz2/seerr) only, as
+`mcfitz2/seerr`. It is not on the Terraform Registry; Terraform users can point a
+`provider_installation` mirror at the GitHub release assets.
+
+Tag `vX.Y.Z` and push the tag. The `Release` workflow builds the archives with GoReleaser and
+signs the checksums with the key in the `GPG_PRIVATE_KEY` repository secret
+(`39EC6B65884722F2CE54C08793E8686D01C20787`, registered for the `mcfitz2` namespace on the
+OpenTofu Registry). The registry picks up new GitHub releases by itself, usually within an hour.
