@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -140,7 +141,7 @@ func jsonToState(ctx context.Context, dst attrSetter, fields []field, obj map[st
 	var diags diag.Diagnostics
 	for _, f := range fields {
 		p := path.Root(f.Attr)
-		raw, present := obj[f.JSON]
+		raw, present := lookup(obj, f.JSON)
 		if !present || raw == nil {
 			switch f.Kind {
 			case kString:
@@ -212,4 +213,40 @@ func toInt64(v any) (int64, error) {
 		return strconv.ParseInt(n, 10, 64)
 	}
 	return 0, fmt.Errorf("expected number, got %T", v)
+}
+
+// lookup reads a dotted key such as "options.accessToken" from obj.
+func lookup(obj map[string]any, key string) (any, bool) {
+	parts := strings.Split(key, ".")
+	cur := obj
+	for i, p := range parts {
+		v, ok := cur[p]
+		if !ok {
+			return nil, false
+		}
+		if i == len(parts)-1 {
+			return v, true
+		}
+		next, ok := v.(map[string]any)
+		if !ok {
+			return nil, false
+		}
+		cur = next
+	}
+	return nil, false
+}
+
+// assign writes v at a dotted key in obj, creating objects on the way.
+func assign(obj map[string]any, key string, v any) {
+	parts := strings.Split(key, ".")
+	cur := obj
+	for _, p := range parts[:len(parts)-1] {
+		next, ok := cur[p].(map[string]any)
+		if !ok {
+			next = map[string]any{}
+			cur[p] = next
+		}
+		cur = next
+	}
+	cur[parts[len(parts)-1]] = v
 }

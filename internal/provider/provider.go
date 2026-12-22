@@ -86,6 +86,8 @@ func (p *seerrProvider) Resources(_ context.Context) []func() resource.Resource 
 		newRadarrServerResource,
 		newSonarrServerResource,
 		newPlexSettingsResource,
+		newMainSettingsResource,
+		newPushoverResource,
 	}
 }
 
